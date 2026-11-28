@@ -144,14 +144,20 @@ const canonical = canonicalSlug && Astro.site ? new URL(`/${canonicalSlug}`, Ast
           Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
           a.href = url.toString();
         }
-        // 2) Evento del pixel: "Contact" para WhatsApp, "InitiateCheckout" para checkouts
+        // 2) Evento del pixel: "Lead" (Cliente potencial) + "Contact" para WhatsApp, "InitiateCheckout" para checkouts
         a.addEventListener('click', () => {
-          window.fbq?.('track', isWhatsApp ? 'Contact' : 'InitiateCheckout', {
+          const data = {
             content_ids: [document.body.dataset.product],
             content_name: document.body.dataset.product,
             video: document.body.dataset.video,
             button: a.dataset.cta,
-          });
+          };
+          if (isWhatsApp) {
+            window.fbq?.('track', 'Lead', data);
+            window.fbq?.('track', 'Contact', data);
+          } else {
+            window.fbq?.('track', 'InitiateCheckout', data);
+          }
         });
       });
     </script>
